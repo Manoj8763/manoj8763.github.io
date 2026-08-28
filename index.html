@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manoj Kumar Parida | Portfolio</title>
+    <meta name="description" content="Personal Portfolio of Manoj Kumar Parida - M.Tech DoMS IIT Kanpur, GATE AIR 53, specializing in Data Science, Machine Learning, and GenAI.">
+    <!-- Google Fonts: Orbitron for futuristic headers, Inter for clean body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Abel&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Load configuration data first -->
+    <script src="config.js"></script>
+</head>
+<body class="bah2026-event">
+
+    <!-- Glowing Background Elements -->
+    <div class="glow-container" aria-hidden="true">
+        <div class="glow-orb glow-orange"></div>
+        <div class="glow-orb glow-blue"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="bah2026-nav">
+        <div class="nav-container">
+            <div class="logo-group">
+                <video autoplay loop muted playsinline class="nav-flag-video">
+                    <source src="assets/indian_flag.mp4" type="video/mp4">
+                </video>
+                <a href="#hero" class="nav-brand-name" id="dynamic-nav-brand"></a>
+            </div>
+            <nav class="nav-links" id="dynamic-nav-links">
+                <!-- Populated dynamically by app.js -->
+            </nav>
+            <div class="nav-controls">
+                <div id="dynamic-theme-switcher" class="theme-switcher-container">
+                    <!-- Theme switcher button and options menu dropdown compiled dynamically -->
+                </div>
+                <!-- Hamburger Menu -->
+                <div id="hamburger-menu" class="hamburger-menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <!-- Hamburger Dropdown Options -->
+                <div id="hamburger-dropdown" class="hamburger-dropdown">
+                    <a href="gradient-descent.html" id="btn-gd-animation" class="hamburger-option" style="text-decoration: none;">
+                        <i class="fas fa-cube"></i> Gradient Descent
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Plotly.js for 3D graphics (Removed as it is now in dedicated page) -->
+    
+    <!-- Hero Section (1st Interface: Video Only) -->
+    <section id="hero" class="hero-section">
+        <!-- Background Video -->
+        <div class="video-background-container" aria-hidden="true">
+            <video autoplay loop muted playsinline class="hero-bg-video">
+                <source src="assets/V1.mp4" type="video/mp4">
+            </video>
+            <div class="video-overlay font-page-overlay"></div>
+        </div>
+        <!-- Welcome Note Overlay (Populated dynamically) -->
+        <div class="hero-welcome-content" id="dynamic-welcome-note">
+        </div>
+        <!-- Animated Scroll Down Arrow -->
+        <div class="scroll-indicator" aria-hidden="true">
+            <a href="#profile-header" class="arrow-down">
+                <span class="chevron"></span>
+                <span class="chevron"></span>
+                <span class="chevron"></span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Profile Header (2nd Interface: Content Panel) -->
+    <section id="profile-header" class="profile-header-section">
+        <div class="profile-grid-container">
+            <!-- Left Column: Content Details (Populated Dynamically) -->
+            <div class="header-left-col" id="dynamic-profile-left">
+            </div>
+            
+            <!-- Right Column: Interactive Robot Illustration -->
+            <div class="header-right-col">
+                <div class="robo-video-wrapper">
+                    <video autoplay loop muted playsinline class="robo-video">
+                        <source src="assets/Robo.webm" type="video/webm">
+                    </video>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section-container">
+        <div class="section-header">
+            <h2 class="bah2026-title-gradient" id="dynamic-title-about"></h2>
+            <span class="header-line"></span>
+        </div>
+        <div class="about-grid" id="dynamic-about-grid">
+        </div>
+    </section>
+
+    <!-- Experience Spotlight (ISRO NRSC) -->
+    <section id="experience" class="section-container bg-dark-pane">
+        <div class="section-header">
+            <h2 class="bah2026-title-gradient" id="dynamic-experience-company"></h2>
+            <span class="header-line"></span>
+        </div>
+        <p class="section-subtitle" id="dynamic-experience-subtitle"></p>
+
+        <div class="timeline-grid">
+            <!-- Timeline Cards (Populated Dynamically) -->
+            <div class="timeline-points" id="dynamic-timeline-points">
+            </div>
+
+            <!-- Chatbot Simulator Interface (Populated Dynamically) -->
+            <div class="chatbot-simulator-card" id="dynamic-chatbot-simulator">
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section with Live Interactive Form & 3D Interactive Cards -->
+    <section id="projects" class="section-container">
+        <div class="section-header">
+            <h2 class="bah2026-title-gradient" id="dynamic-title-projects"></h2>
+            <span class="header-line"></span>
+        </div>
+
+        <!-- 3D Interactive Controls Header: Filters & Live Search -->
+        <div class="projects-controls-wrapper">
+            <div class="projects-filter-bar" id="projects-filter-bar">
+                <!-- Dynamically populated category buttons -->
+            </div>
+            <div class="projects-search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="projects-search-input" placeholder="Search by tech stack, domain, or algorithm (e.g. LangChain, XGBoost, GARCH)..." aria-label="Search projects">
+                <span id="projects-count-badge" class="projects-count-badge">22 Projects</span>
+            </div>
+        </div>
+
+        <!-- 3D Interactive Cards Grid -->
+        <div class="projects-grid-3d" id="dynamic-projects-grid">
+            <!-- Dynamically populated 3D Project Cards -->
+        </div>
+
+        <!-- Deep-Dive Project Case Study Modal -->
+        <div id="project-details-modal" class="project-modal-overlay hidden" aria-hidden="true">
+            <div class="project-modal-container">
+                <div class="project-modal-header">
+                    <div class="project-modal-title-group">
+                        <span id="modal-project-badge" class="modal-badge">Domain</span>
+                        <h3 id="modal-project-title">Project Title</h3>
+                    </div>
+                    <button id="btn-close-project-modal" class="project-modal-close" aria-label="Close modal">&times;</button>
+                </div>
+                <div id="modal-project-body" class="project-modal-body">
+                    <!-- Dynamically populated case study content -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technical Skills Section -->
+    <section id="skills" class="section-container bg-dark-pane">
+        <div class="section-header">
+            <h2 class="bah2026-title-gradient" id="dynamic-title-skills"></h2>
+            <span class="header-line"></span>
+        </div>
+
+        <div class="skills-grid" id="dynamic-skills-grid">
+        </div>
+    </section>
+
+    <!-- Achievements & Extracurriculars -->
+    <section id="achievements" class="section-container">
+        <div class="section-header">
+            <h2 class="bah2026-title-gradient" id="dynamic-title-achievements"></h2>
+            <span class="header-line"></span>
+        </div>
+
+        <div class="achievements-timeline" id="dynamic-achievements-timeline">
+        </div>
+    </section>
+
+    <!-- Artificial Neural Network Simulator Section -->
+    <section id="ann" class="section-container">
+        <div class="section-header">
+            <h2 class="bah2026-title-gradient">Artificial Neural Network Simulator</h2>
+            <span class="header-line"></span>
+        </div>
+        
+        <!-- Offline TensorFlow Playground Integration -->
+        <div class="ann-container" style="background: #fff; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; overflow: hidden; height: 900px; box-shadow: var(--border-glow-blue);">
+            <iframe src="./playground/index.html" style="width: 100%; height: 100%; border: none;"></iframe>
+        </div>
+    </section>
+
+    <!-- Arcade Zone (Games) -->
+    <section id="games" class="section-container bg-dark-pane">
+        <div class="section-header">
+            <h2 class="bah2026-title-gradient" id="dynamic-title-games"></h2>
+            <span class="header-line"></span>
+        </div>
+
+        <div class="arcade-cabinet">
+            <!-- Cabinet Top Header (Branding & Difficulty Selector) -->
+            <div class="arcade-cabinet-header">
+                <span class="cabinet-branding">IITK-ISRO ARCADE</span>
+                <div class="difficulty-control">
+                    <label for="cabinet-difficulty">DIFFICULTY: </label>
+                    <select id="cabinet-difficulty" class="cabinet-select">
+                        <option value="easy">EASY</option>
+                        <option value="medium" selected>MEDIUM</option>
+                        <option value="hard">HARD</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Game Tabs Selector with sliding arrows -->
+            <div class="arcade-tabs-wrapper">
+                <button class="tab-slide-arrow-btn arrow-left" id="btn-tabs-slide-left" aria-label="Slide Left">
+                    <svg viewBox="0 0 24 24" width="16" height="16" style="fill: currentColor; vertical-align: middle;"><path d="M15.41 16.58L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.42z"/></svg>
+                </button>
+                <div class="arcade-tabs" id="arcade-tabs-scroll-container">
+                    <button class="arcade-tab-btn active" data-game="snake">Space Snake</button>
+                    <button class="arcade-tab-btn" data-game="shooter">Star Fighter</button>
+                    <button class="arcade-tab-btn" data-game="tictactoe">Tic-Tac-Toe</button>
+                    <button class="arcade-tab-btn" data-game="ludo">Cyber Ludo</button>
+                    <button class="arcade-tab-btn" data-game="fighter">Neon Fighter</button>
+                    <button class="arcade-tab-btn" data-game="breaker">Brick Breaker</button>
+                    <button class="arcade-tab-btn" data-game="tetris">Cosmic Tetris</button>
+                    <button class="arcade-tab-btn" data-game="flappy">Flappy Rocket</button>
+                </div>
+                <button class="tab-slide-arrow-btn arrow-right" id="btn-tabs-slide-right" aria-label="Slide Right">
+                    <svg viewBox="0 0 24 24" width="16" height="16" style="fill: currentColor; vertical-align: middle;"><path d="M8.59 16.58L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.42z"/></svg>
+                </button>
+            </div>
+
+            <!-- Arcade Play Viewport -->
+            <div class="arcade-screen">
+                <!-- Scanline Retro CRT overlay effect -->
+                <div class="crt-overlay"></div>
+                
+                <!-- Game Paused Indicator screen -->
+                <div id="game-paused-screen" class="game-overlay hidden">
+                    <h3 style="color: var(--accent-orange); font-size: 24px; text-shadow: 0 0 10px rgba(255,123,0,0.5);">GAME PAUSED</h3>
+                    <p>Right Click inside screen or tap PAUSE button to resume.</p>
+                </div>
+
+                <!-- 1. Snake Game View -->
+                <div id="game-view-snake" class="game-view active">
+                    <div class="game-meta-row">
+                        <span class="game-score">Score: <span id="snake-score-val">0</span></span>
+                        <span class="game-high-score">High Score: <span id="snake-high-val">0</span></span>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="snake-canvas" width="400" height="400"></canvas>
+                        <div id="snake-start-screen" class="game-overlay">
+                            <h3>SPACE SNAKE</h3>
+                            <p>Eat space dust, avoid walls and your own tail!</p>
+                            <button id="btn-start-snake" class="btn-primary">Insert Coin (Play)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Space Shooter View -->
+                <div id="game-view-shooter" class="game-view">
+                    <div class="game-meta-row">
+                        <span class="game-score">Score: <span id="shooter-score-val">0</span></span>
+                        <span class="game-high-score">High Score: <span id="shooter-high-val">0</span></span>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="shooter-canvas" width="400" height="400"></canvas>
+                        <div id="shooter-start-screen" class="game-overlay">
+                            <h3>STAR FIGHTER</h3>
+                            <p>Arrow keys to move, Space/Shoot button to fire lasers.</p>
+                            <button id="btn-start-shooter" class="btn-primary">Launch Fighter (Play)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Tic Tac Toe View -->
+                <div id="game-view-tictactoe" class="game-view">
+                    <div class="game-meta-row">
+                        <span class="game-turn-indicator" id="ttt-status-label">Your Turn (X)</span>
+                    </div>
+                    <div class="ttt-container">
+                        <div class="ttt-board" id="ttt-board">
+                            <div class="ttt-cell" data-index="0"></div>
+                            <div class="ttt-cell" data-index="1"></div>
+                            <div class="ttt-cell" data-index="2"></div>
+                            <div class="ttt-cell" data-index="3"></div>
+                            <div class="ttt-cell" data-index="4"></div>
+                            <div class="ttt-cell" data-index="5"></div>
+                            <div class="ttt-cell" data-index="6"></div>
+                            <div class="ttt-cell" data-index="7"></div>
+                            <div class="ttt-cell" data-index="8"></div>
+                        </div>
+                        <div id="ttt-restart-screen" class="game-overlay hidden">
+                            <h3 id="ttt-result-text">YOU WIN!</h3>
+                            <button id="btn-restart-ttt" class="btn-primary">Play Again</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Ludo Game View -->
+                <div id="game-view-ludo" class="game-view">
+                    <div class="game-meta-row" style="flex-direction: column; gap: 6px; align-items: stretch; margin-bottom: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                            <span id="ludo-turn-indicator" style="font-size: 12px; font-weight: bold; color: var(--accent-orange);">Set up Ludo Match</span>
+                            <div id="ludo-die-container" style="display: flex; align-items: center; gap: 8px;">
+                                <span class="game-score" style="font-size: 12px;">Die: <span id="ludo-die-val" style="color: #fff; font-weight: bold;">-</span></span>
+                                <button id="btn-ludo-roll" class="btn-primary" style="padding: 4px 10px; font-size: 11px;" disabled>ROLL</button>
+                            </div>
+                        </div>
+                        <!-- Scoreboard HUD of tokens reached Home -->
+                        <div id="ludo-scoreboard" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: rgba(0,0,0,0.2); padding: 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.05); font-size: 9px; text-align: center;">
+                            <div id="ludo-score-red" style="color: #d92b2b;">RED: <span id="ludo-val-red">0</span>/4</div>
+                            <div id="ludo-score-green" style="color: #2bd95d;">GREEN: <span id="ludo-val-green">0</span>/4</div>
+                            <div id="ludo-score-yellow" style="color: #d9c42b;">YELLOW: <span id="ludo-val-yellow">0</span>/4</div>
+                            <div id="ludo-score-blue" style="color: #2b5dd9;">BLUE: <span id="ludo-val-blue">0</span>/4</div>
+                        </div>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="ludo-canvas" width="400" height="400"></canvas>
+                        
+                        <!-- Ludo Match Setup Overlay -->
+                        <div id="ludo-setup-screen" class="game-overlay" style="padding: 16px; background: rgba(10, 12, 22, 0.98); flex-direction: column; gap: 14px; overflow-y: auto;">
+                            <h3 style="color: var(--accent-orange); margin-bottom: 2px;">LUDO MATCHMAKER</h3>
+                            <p style="font-size: 11px; margin-top: 0; color: var(--text-slate);">Select your game configuration and players below.</p>
+                            
+                            <div style="width: 100%; display: flex; flex-direction: column; gap: 10px; text-align: left; max-width: 320px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label style="font-size: 11px; font-weight: bold;">GAME MODE:</label>
+                                    <select id="ludo-setup-mode" class="cabinet-select" style="padding: 4px 8px;">
+                                        <option value="2p">2 Players (Red vs Yellow)</option>
+                                        <option value="3p">3 Players (Red, Green, Yellow)</option>
+                                        <option value="4p" selected>4 Players Free-for-All</option>
+                                        <option value="2v2">2 vs 2 Team Match</option>
+                                    </select>
+                                </div>
+                                
+                                <div id="ludo-slots-config" style="display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,0.02); padding: 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.04);">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
+                                        <span style="color: #d92b2b; font-weight: bold;">Player 1 (RED):</span>
+                                        <select id="ludo-slot-red" class="cabinet-select" style="padding: 2px 6px; font-size: 10px;">
+                                            <option value="human" selected>Human</option>
+                                            <option value="ai">AI Bot</option>
+                                        </select>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
+                                        <span style="color: #2bd95d; font-weight: bold;">Player 2 (GREEN):</span>
+                                        <select id="ludo-slot-green" class="cabinet-select" style="padding: 2px 6px; font-size: 10px;">
+                                            <option value="ai" selected>AI Bot</option>
+                                            <option value="human">Human</option>
+                                        </select>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
+                                        <span style="color: #d9c42b; font-weight: bold;">Player 3 (YELLOW):</span>
+                                        <select id="ludo-slot-yellow" class="cabinet-select" style="padding: 2px 6px; font-size: 10px;">
+                                            <option value="ai" selected>AI Bot</option>
+                                            <option value="human">Human</option>
+                                        </select>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
+                                        <span style="color: #2b5dd9; font-weight: bold;">Player 4 (BLUE):</span>
+                                        <select id="ludo-slot-blue" class="cabinet-select" style="padding: 2px 6px; font-size: 10px;">
+                                            <option value="ai" selected>AI Bot</option>
+                                            <option value="human">Human</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button id="btn-ludo-start-match" class="btn-primary" style="margin-top: 5px; width: 100%; max-width: 200px;">START MATCH</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Neon Fighter View -->
+                <div id="game-view-fighter" class="game-view">
+                    <div class="game-meta-row" style="width: 100%; display: flex; justify-content: space-between; gap: 15px;">
+                        <div style="flex: 1; text-align: left;">
+                            <span style="font-size: 11px; display: block; margin-bottom: 2px;">PLAYER (P1)</span>
+                            <div style="background: #222; height: 10px; border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+                                <div id="fighter-health-player" style="background: var(--accent-orange, #ff7b00); width: 100%; height: 100%; transition: width 0.15s ease-out;"></div>
+                            </div>
+                        </div>
+                        <div style="flex: 1; text-align: right;">
+                            <span style="font-size: 11px; display: block; margin-bottom: 2px;">NEON BOSS (AI)</span>
+                            <div style="background: #222; height: 10px; border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+                                <div id="fighter-health-ai" style="background: var(--accent-blue, #00d2ff); width: 100%; height: 100%; transition: width 0.15s ease-out;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="fighter-canvas" width="400" height="400"></canvas>
+                        <div id="fighter-start-screen" class="game-overlay">
+                            <h3>NEON FIGHTER</h3>
+                            <p>Move: Left/Right D-pad.<br>Jump: Up D-pad.<br>Attack: FIRE button.</p>
+                            <button id="btn-start-fighter" class="btn-primary">Fight! (Play)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Brick Breaker View -->
+                <div id="game-view-breaker" class="game-view">
+                    <div class="game-meta-row">
+                        <span class="game-score">Score: <span id="breaker-score-val">0</span></span>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="breaker-canvas" width="400" height="400"></canvas>
+                        <div id="breaker-start-screen" class="game-overlay">
+                            <h3>BRICK BREAKER</h3>
+                            <p>Move paddle with Left/Right arrows or D-pad. Break all glowing blocks!</p>
+                            <button id="btn-start-breaker" class="btn-primary">Launch Ball (Play)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. Cosmic Tetris View -->
+                <div id="game-view-tetris" class="game-view">
+                    <div class="game-meta-row">
+                        <span class="game-score">Score: <span id="tetris-score-val">0</span></span>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="tetris-canvas" width="400" height="400"></canvas>
+                        <div id="tetris-start-screen" class="game-overlay">
+                            <h3>COSMIC TETRIS</h3>
+                            <p>Left/Right to slide, Up to rotate, Down to drop blocks.</p>
+                            <button id="btn-start-tetris" class="btn-primary">Drop Blocks (Play)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. Flappy Rocket View -->
+                <div id="game-view-flappy" class="game-view">
+                    <div class="game-meta-row">
+                        <span class="game-score">Score: <span id="flappy-score-val">0</span></span>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="flappy-canvas" width="400" height="400"></canvas>
+                        <div id="flappy-start-screen" class="game-overlay">
+                            <h3>FLAPPY ROCKET</h3>
+                            <p>Up arrow or tap screen to fire thrusters and fly through pillars!</p>
+                            <button id="btn-start-flappy" class="btn-primary">Ignition (Play)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Arcade Controller (D-Pad & Mobile buttons) -->
+            <div class="arcade-controls">
+                <div class="dpad-container">
+                    <button class="control-btn btn-up" id="btn-ctrl-up" aria-label="Up">
+                        <svg viewBox="0 0 24 24" width="20" height="20" style="fill: currentColor;"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+                    </button>
+                    <div class="dpad-middle-row">
+                        <button class="control-btn btn-left" id="btn-ctrl-left" aria-label="Left">
+                            <svg viewBox="0 0 24 24" width="20" height="20" style="fill: currentColor;"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg>
+                        </button>
+                        <div class="dpad-center"></div>
+                        <button class="control-btn btn-right" id="btn-ctrl-right" aria-label="Right">
+                            <svg viewBox="0 0 24 24" width="20" height="20" style="fill: currentColor;"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+                        </button>
+                    </div>
+                    <button class="control-btn btn-down" id="btn-ctrl-down" aria-label="Down">
+                        <svg viewBox="0 0 24 24" width="20" height="20" style="fill: currentColor;"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+                    </button>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-btn" id="btn-action-shoot">
+                        <span>FIRE</span>
+                    </button>
+                    <button class="action-btn pause-btn" id="btn-action-pause">
+                        <span>PAUSE</span>
+                    </button>
+                    <button class="action-btn end-btn" id="btn-action-end">
+                        <span>END</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Standalone Game Launchers -->
+        <div style="margin-top: 40px; text-align: center; width: 100%;">
+            <h3 style="color: var(--accent-blue); margin-bottom: 15px; font-family: 'Space Mono', monospace;">NEON TANK BATTLE</h3>
+            <div style="border: 2px solid var(--accent-blue); border-radius: 8px; overflow: hidden; box-shadow: 0 0 20px rgba(0, 229, 255, 0.3); width: 800px; height: 700px; margin: 0 auto; background: #000;">
+                <iframe src="./tank-game.html" style="width: 100%; height: 100%; border: none;"></iframe>
+            </div>
+            <p style="color: rgba(255,255,255,0.6); margin-top: 10px;">Click inside the game window to start playing. Use WASD to move and Space to shoot.</p>
+        </div>
+    </section>
+
+    <!-- Creative Artwork Section -->
+    <section id="artwork" class="section-container">
+        <div class="section-header">
+            <h2 class="bah2026-title-gradient" id="dynamic-title-artwork"></h2>
+            <span class="header-line"></span>
+        </div>
+        <div class="artwork-grid">
+            <div class="artwork-left-col">
+                <img src="assets/ironman.png" alt="Iron Man Silhouette" id="dynamic-artwork-img">
+                <div class="artwork-btn-wrapper">
+                    <button id="btn-iconic-videos" class="btn-iconic-videos" aria-label="Open Iconic Videos Gallery">
+                        <span class="btn-icon">🎬</span>
+                        <span class="btn-text">Iconic Videos</span>
+                        <span class="btn-pulse-glow"></span>
+                    </button>
+                </div>
+            </div>
+            <div class="artwork-right-col" id="dynamic-artwork-note">
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" id="dynamic-footer">
+    </footer>
+
+    <!-- Iconic Videos Theater Modal Interface -->
+    <div id="iconic-videos-modal" class="iconic-modal-overlay hidden" aria-hidden="true">
+        <div class="iconic-modal-container">
+            <div class="iconic-modal-header">
+                <div class="iconic-modal-title">
+                    <span class="iconic-live-dot"></span>
+                    <h3>ICONIC VIDEOS GALLERY</h3>
+                    <span id="iconic-videos-count-badge" class="iconic-badge">0 Videos</span>
+                </div>
+                <button id="btn-close-iconic-modal" class="iconic-modal-close" aria-label="Close modal">&times;</button>
+            </div>
+            
+            <div class="iconic-modal-body">
+                <!-- Main Theater / Active Video Player -->
+                <div class="iconic-theater-col">
+                    <div class="iconic-player-wrapper">
+                        <video id="iconic-main-video" controls controlsList="nodownload" preload="metadata">
+                            <source src="" type="video/mp4">
+                            Your browser does not support HTML5 video.
+                        </video>
+                    </div>
+                    <div class="iconic-video-info">
+                        <h4 id="iconic-video-title">Select a Video</h4>
+                        <p id="iconic-video-subtitle">Directory: /Iconic Videos/</p>
+                    </div>
+                </div>
+
+                <!-- Video Playlist / Selection List -->
+                <div class="iconic-playlist-col">
+                    <div class="playlist-header-row">
+                        <h4>PLAYLIST COLLECTION</h4>
+                        <span class="auto-scan-tag">📁 Auto-Synced</span>
+                    </div>
+                    <div id="iconic-playlist-container" class="iconic-playlist-container">
+                        <!-- Dynamically populated video cards -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="Iconic Videos/videos.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

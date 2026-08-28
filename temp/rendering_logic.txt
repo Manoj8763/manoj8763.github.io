@@ -1,0 +1,218 @@
+        function drawAllCanvases() {
+            drawDataCanvas();
+            drawNetworkCanvas();
+            drawHeatmapCanvas();
+            drawChartCanvas();
+        }
+
+        // A. Draw dataset scatter preview (Left Column bottom box)
+        function drawDataCanvas() {
+            if (!annDataCanvas) return;
+            const ctx = annDataCanvas.getContext("2d");
+            ctx.clearRect(0, 0, annDataCanvas.width, annDataCanvas.height);
+
+            const w = annDataCanvas.width;
+            const h = annDataCanvas.height;
+
+            // Draw center axes
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.15)";
+            ctx.beginPath();
+            ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+            ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+            ctx.stroke();
+
+            // Render points
+            points.forEach(p => {
+                const px = (p.x + 1.25) / 2.5 * w;
+                const py = (-p.y + 1.25) / 2.5 * h;
+
+                ctx.fillStyle = p.label === 1 ? "var(--accent-orange, #ff7b00)" : "var(--accent-blue, #00d2ff)";
+                ctx.beginPath();
+                ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        // B. Draw Network Layout MLP Diagram (Middle Column)
+        function drawNetworkCanvas() {
+            if (!annNetworkCanvas) return;
+            const ctx = annNetworkCanvas.getContext("2d");
+            ctx.clearRect(0, 0, annNetworkCanvas.width, annNetworkCanvas.height);
+
+            const w = annNetworkCanvas.width;
+            const h = annNetworkCanvas.height;
+
+            const inputDim = activeFeatures.length;
+            const outputDim = 1;
+            const fullLayers = [inputDim, ...hiddenLayers, outputDim];
+
+            // Map Layer Nodes coordinates positions
+            const layerPositions = [];
+            const marginX = 50;
+            const spaceX = (w - 2 * marginX) / (fullLayers.length - 1);
+
+            for (let l = 0; l < fullLayers.length; l++) {
+                const layerNodes = [];
+                const nodeCount = fullLayers[l];
+                const spaceY = (h - 40) / (nodeCount + 1);
+
+                for (let n = 0; n < nodeCount; n++) {
+                    layerNodes.push({
+                        x: marginX + l * spaceX,
+                        y: 20 + (n + 1) * spaceY
+                    });
+                }
+                layerPositions.push(layerNodes);
+            }
+
+            const orangeColor = getThemeColor("--accent-orange", "#ff7b00");
+            const blueColor = getThemeColor("--accent-blue", "#00d2ff");
+
+            // 1. Draw connecting weights lines
+            for (let l = 0; l < weights.length; l++) {
+                const currentLayer = layerPositions[l];
+                const nextLayer = layerPositions[l + 1];
+
+                for (let i = 0; i < currentLayer.length; i++) {
+                    for (let j = 0; j < nextLayer.length; j++) {
+                        const val = weights[l][i][j];
+                        const color = val > 0 ? orangeColor : blueColor;
+
+                        ctx.strokeStyle = color;
+                        ctx.globalAlpha = Math.max(0.1, Math.min(0.9, Math.abs(val) * 0.6));
+                        ctx.lineWidth = Math.max(0.5, Math.min(4.5, Math.abs(val) * 2.5));
+
+                        ctx.beginPath();
+                        ctx.moveTo(currentLayer[i].x, currentLayer[i].y);
+                        ctx.lineTo(nextLayer[j].x, nextLayer[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            ctx.globalAlpha = 1.0;
+
+            // 2. Draw nodes circles
+            for (let l = 0; l < fullLayers.length; l++) {
+                const nodes = layerPositions[l];
+                const isInput = l === 0;
+                const isOutput = l === fullLayers.length - 1;
+                // Use slightly darker gray outline for hidden layer nodes to contrast on white background
+                const strokeColor = isInput ? orangeColor : (isOutput ? blueColor : "#475569");
+
+                nodes.forEach(node => {
+                    // White node body
+                    ctx.fillStyle = "#ffffff";
+                    ctx.strokeStyle = strokeColor;
+                    ctx.lineWidth = 2.8;
+
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Colored inner core dot representing layer type
+                    ctx.fillStyle = strokeColor;
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+        }
+
+        // C. Draw Decision Heatmap (Right Column middle box)
+        function drawHeatmapCanvas() {
+            if (!annHeatmapCanvas) return;
+            const ctx = annHeatmapCanvas.getContext("2d");
+            
+            const w = annHeatmapCanvas.width;
+            const h = annHeatmapCanvas.height;
+
+            const imgData = ctx.createImageData(w, h);
+
+            const orangeRGB = { r: 255, g: 123, b: 0 };   // theme orange
+            const blueRGB = { r: 0, g: 210, b: 255 };     // theme blue
+
+            // Evaluate classifications on pixel grids
+            for (let y = 0; y < h; y++) {
+                // map y to range [1.2, -1.2]
+                const mappedY = 1.2 - (y / h) * 2.4;
+                for (let x = 0; x < w; x++) {
+                    // map x to range [-1.2, 1.2]
+                    const mappedX = -1.2 + (x / w) * 2.4;
+
+                    const pred = predictClass(mappedX, mappedY); // -1.0 to +1.0 roughly
+
+                    // Sigmoid-like output mapped between 0 and 1
+                    let norm = 1 / (1 + Math.exp(-pred));
+
+                    // Interpolate RGB based on classification value
+                    const r = Math.floor((1 - norm) * blueRGB.r + norm * orangeRGB.r);
+                    const g = Math.floor((1 - norm) * blueRGB.g + norm * orangeRGB.g);
+                    const b = Math.floor((1 - norm) * blueRGB.b + norm * orangeRGB.b);
+
+                    const idx = (y * w + x) * 4;
+                    imgData.data[idx] = r;
+                    imgData.data[idx+1] = g;
+                    imgData.data[idx+2] = b;
+                    imgData.data[idx+3] = 60; // transparency backdrop strength
+                }
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+
+            // Draw scatter points on top of heatmap
+            points.forEach(p => {
+                const px = (p.x + 1.25) / 2.5 * w;
+                const py = (-p.y + 1.25) / 2.5 * h;
+
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 1;
+                ctx.fillStyle = p.label === 1 ? "var(--accent-orange, #ff7b00)" : "var(--accent-blue, #00d2ff)";
+                
+                ctx.beginPath();
+                ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+        }
+
+        // D. Draw Loss curve Chart (Right Column bottom box)
+        function drawChartCanvas() {
+            if (!annChartCanvas) return;
+            const ctx = annChartCanvas.getContext("2d");
+            ctx.clearRect(0, 0, annChartCanvas.width, annChartCanvas.height);
+
+            const w = annChartCanvas.width;
+            const h = annChartCanvas.height;
+
+            // Draw grid lines
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.08)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.2); ctx.lineTo(w, h * 0.2);
+            ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5);
+            ctx.moveTo(0, h * 0.8); ctx.lineTo(w, h * 0.8);
+            ctx.stroke();
+
+            if (lossHistory.length < 2) return;
+
+            // Plot loss values
+            ctx.strokeStyle = "#0088cc";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+
+            const spaceX = w / (lossHistory.length - 1);
+            lossHistory.forEach((loss, idx) => {
+                const lx = idx * spaceX;
+                // Max loss scaled inside height constraints
+                const ly = h - Math.min(1, loss / 0.7) * (h - 10);
+                
+                if (idx === 0) {
+                    ctx.moveTo(lx, ly);
+                } else {
+                    ctx.lineTo(lx, ly);
+                }
+            });
+            ctx.stroke();
+        }
+

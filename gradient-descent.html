@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gradient Descent N-Dimensional</title>
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <!-- Math.js for parsing and automatic differentiation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.0.0/math.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #020b14;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .header {
+            padding: 15px 30px;
+            background-color: rgba(0, 16, 30, 0.9);
+            border-bottom: 1px solid #00e5ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+            z-index: 10;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 1.2rem;
+            color: #00e5ff;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+
+        .controls-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 229, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: #b0e0e6;
+            white-space: nowrap;
+        }
+
+        input[type="text"], input[type="number"], select {
+            background: #011322;
+            color: #00e5ff;
+            border: 1px solid #00e5ff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            outline: none;
+            font-family: monospace;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+        }
+        
+        #function-input { width: 180px; }
+        .var-start-input { width: 50px; text-align: center;}
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            background-color: transparent;
+            color: #00e5ff;
+            border: 1px solid #00e5ff;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.2);
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background-color: #00e5ff;
+            color: #020b14;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+        }
+        
+        .btn-apply { padding: 6px 12px; font-size: 0.8rem; }
+
+        .workspace {
+            display: flex;
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        #gd-plot-container-3d, #gd-plot-container-2d {
+            flex-grow: 1;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .split-view #gd-plot-container-3d { width: 50%; border-right: 1px solid rgba(0, 229, 255, 0.3); }
+        .split-view #gd-plot-container-2d { width: 50%; }
+
+        .hidden { display: none !important; }
+
+        .error-msg {
+            color: #ff3333;
+            font-size: 0.8rem;
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            display: none;
+        }
+        
+        .function-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #dynamic-vars-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #axis-selection-container {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1 class="title">N-Dimensional Gradient Descent</h1>
+        
+        <div class="controls-container">
+            <div class="control-group">
+                <div class="function-wrapper">
+                    <label for="function-input">f(...) =</label>
+                    <input type="text" id="function-input" value="x^2 + y^2 + z^2 + w^2">
+                    <button id="btn-apply-function" class="btn-apply">Apply</button>
+                    <div id="error-msg" class="error-msg">Invalid math expression</div>
+                </div>
+            </div>
+            
+            <div class="control-group" id="axis-selection-container">
+                <label>3D X-Axis:</label>
+                <select id="axis-x-select"></select>
+                <label>3D Y-Axis:</label>
+                <select id="axis-y-select"></select>
+            </div>
+            
+            <div class="control-group" id="dynamic-vars-container">
+                <!-- Starting variables will be injected here dynamically -->
+            </div>
+            
+            <div class="control-group">
+                <label for="lr-input">Learning Rate:</label>
+                <input type="number" id="lr-input" step="0.01" value="0.10" style="width: 60px;">
+            </div>
+
+            <div class="control-group">
+                <label for="epochs-input">Epochs:</label>
+                <input type="number" id="epochs-input" step="1" value="50" style="width: 60px;">
+            </div>
+
+            <div class="action-buttons">
+                <button id="btn-gd-start">Start Animation</button>
+                <button id="btn-gd-reset">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="workspace split-view" id="workspace">
+        <div id="gd-plot-container-3d"></div>
+        <div id="gd-plot-container-2d"></div>
+    </div>
+
+    <script>
+        const btnGdStart = document.getElementById('btn-gd-start');
+        const btnGdReset = document.getElementById('btn-gd-reset');
+        const btnApplyFunction = document.getElementById('btn-apply-function');
+        const functionInput = document.getElementById('function-input');
+        const dynamicVarsContainer = document.getElementById('dynamic-vars-container');
+        const axisXSelect = document.getElementById('axis-x-select');
+        const axisYSelect = document.getElementById('axis-y-select');
+        const axisSelectionContainer = document.getElementById('axis-selection-container');
+        const lrInput = document.getElementById('lr-input');
+        const epochsInput = document.getElementById('epochs-input');
+        const errorMsg = document.getElementById('error-msg');
+        
+        const workspace = document.getElementById('workspace');
+        const plot3D = document.getElementById('gd-plot-container-3d');
+        const plot2D = document.getElementById('gd-plot-container-2d');
+        
+        let gdAnimationInterval = null;
+        let gdCurrentStep = 0;
+        
+        // Math.js compiled expressions
+        let compiledFn = null;
+        let compiledGradients = {}; 
+        let variables = []; 
+        let startValues = {}; 
+        
+        let zRangeMin = 0;
+        let zRangeMax = 200;
+
+        // Visualizer Data
+        let xRange = [], yRange = [], zSurface = [];
+        let gdPathValues = []; 
+        
+        // Filter out built-in math constants and functions
+        const ignoreSymbols = ['pi', 'e', 'i', 'sin', 'cos', 'tan', 'exp', 'log', 'sqrt', 'abs'];
+
+        function parseVariablesAndUI(funcStr) {
+            try {
+                const node = math.parse(funcStr);
+                
+                // Extract unique variables
+                const symbols = node.filter(n => n.isSymbolNode && !ignoreSymbols.includes(n.name)).map(n => n.name);
+                variables = [...new Set(symbols)].sort();
+                
+                if (variables.length === 0) {
+                    throw new Error("No variables found");
+                }
+
+                compiledFn = node.compile();
+                compiledGradients = {};
+                
+                variables.forEach(v => {
+                    const deriv = math.derivative(node, v);
+                    compiledGradients[v] = deriv.compile();
+                });
+                
+                // Build dynamic UI for starting values
+                dynamicVarsContainer.innerHTML = '';
+                variables.forEach((v, index) => {
+                    let defaultStart = startValues[v] !== undefined ? startValues[v] : (8 - index);
+                    startValues[v] = defaultStart;
+                    
+                    const div = document.createElement('div');
+                    div.innerHTML = `<label>Start ${v.toUpperCase()}:</label> <input type="number" class="var-start-input" data-var="${v}" value="${defaultStart}">`;
+                    dynamicVarsContainer.appendChild(div);
+                });
+                
+                // Setup axis selection if >= 2 variables
+                if (variables.length >= 2) {
+                    axisSelectionContainer.classList.remove('hidden');
+                    
+                    // Keep old selection if it exists in new variables
+                    const oldX = axisXSelect.value;
+                    const oldY = axisYSelect.value;
+                    
+                    axisXSelect.innerHTML = '';
+                    axisYSelect.innerHTML = '';
+                    variables.forEach(v => {
+                        axisXSelect.innerHTML += `<option value="${v}">${v.toUpperCase()}</option>`;
+                        axisYSelect.innerHTML += `<option value="${v}">${v.toUpperCase()}</option>`;
+                    });
+                    
+                    if (variables.includes(oldX)) axisXSelect.value = oldX;
+                    else axisXSelect.value = variables[0];
+                    
+                    if (variables.includes(oldY)) axisYSelect.value = oldY;
+                    else axisYSelect.value = variables[1];
+                } else {
+                    axisSelectionContainer.classList.add('hidden');
+                }
+                
+                document.querySelectorAll('.var-start-input').forEach(input => {
+                    input.addEventListener('change', (e) => {
+                        const v = e.target.getAttribute('data-var');
+                        startValues[v] = parseFloat(e.target.value) || 0;
+                        initGDPlot();
+                    });
+                });
+                
+                errorMsg.style.display = 'none';
+                return true;
+            } catch (err) {
+                console.error("Math parsing error:", err);
+                errorMsg.style.display = 'block';
+                return false;
+            }
+        }
+
+        // Generate the 3D surface mesh holding non-axis variables constant
+        function generateSurface(currentScope) {
+            xRange = [];
+            yRange = [];
+            zSurface = [];
+            
+            if (variables.length < 2) return;
+            
+            let minZ = Infinity;
+            let maxZ = -Infinity;
+            const varX = axisXSelect.value;
+            const varY = axisYSelect.value;
+            
+            for (let i = -10; i <= 10; i += 0.5) {
+                xRange.push(i);
+                yRange.push(i);
+            }
+            
+            for (let i = 0; i < yRange.length; i++) {
+                let zRow = [];
+                for (let j = 0; j < xRange.length; j++) {
+                    try {
+                        let scope = {...currentScope};
+                        scope[varX] = xRange[j];
+                        scope[varY] = yRange[i];
+                        
+                        const z = compiledFn.evaluate(scope);
+                        const safeZ = isNaN(z) ? 0 : Math.max(Math.min(z, 1e6), -1e6);
+                        zRow.push(safeZ);
+                        
+                        if (safeZ < minZ) minZ = safeZ;
+                        if (safeZ > maxZ) maxZ = safeZ;
+                    } catch(e) {
+                        zRow.push(0);
+                    }
+                }
+                zSurface.push(zRow);
+            }
+            
+            // Only update Z range dynamically if we're on step 0 (initial view)
+            if (gdCurrentStep === 0) {
+                zRangeMin = minZ - (Math.abs(minZ) * 0.1);
+                zRangeMax = maxZ + (Math.abs(maxZ) * 0.1);
+                if (zRangeMin === zRangeMax) {
+                    zRangeMin -= 10; zRangeMax += 10;
+                }
+            }
+        }
+
+        function calculateGDPath() {
+            gdPathValues = [];
+            let gdMaxSteps = parseInt(epochsInput.value);
+            let learningRate = parseFloat(lrInput.value);
+            
+            let currentScope = {...startValues};
+            
+            for (let i = 0; i <= gdMaxSteps; i++) {
+                let currentLoss = 0;
+                let gradients = {};
+                let diverges = false;
+                
+                try {
+                    currentLoss = compiledFn.evaluate(currentScope);
+                    variables.forEach(v => {
+                        gradients[v] = compiledGradients[v].evaluate(currentScope);
+                        if (isNaN(gradients[v]) || !isFinite(gradients[v])) diverges = true;
+                    });
+                } catch(e) {
+                    console.error(e);
+                    break;
+                }
+                
+                if (diverges || isNaN(currentLoss) || !isFinite(currentLoss)) break; 
+                
+                // Clone object to avoid reference mutation
+                gdPathValues.push({ loss: currentLoss, ...currentScope });
+                
+                variables.forEach(v => {
+                    currentScope[v] = currentScope[v] - learningRate * gradients[v];
+                    if (Math.abs(currentScope[v]) > 10000) diverges = true;
+                });
+                
+                if (diverges) break;
+            }
+        }
+
+        function initGDPlot() {
+            clearInterval(gdAnimationInterval);
+            gdCurrentStep = 0;
+            
+            calculateGDPath();
+            
+            if (variables.length >= 2) {
+                workspace.className = 'workspace split-view';
+                plot3D.classList.remove('hidden');
+                
+                // Generate initial surface using starting values
+                generateSurface(startValues);
+                draw3DPlot(0);
+            } else {
+                workspace.className = 'workspace';
+                plot3D.classList.add('hidden');
+            }
+            
+            draw2DPlot(0);
+        }
+        
+        function draw3DPlot(stepIndex) {
+            if (gdPathValues.length === 0) return;
+            
+            const varX = axisXSelect.value;
+            const varY = axisYSelect.value;
+            
+            const surfaceTrace = {
+                z: zSurface, x: xRange, y: yRange,
+                type: 'surface', colorscale: 'Viridis', opacity: 0.8, showscale: false
+            };
+
+            const pathSlice = gdPathValues.slice(0, stepIndex + 1);
+            const pointTrace = {
+                x: pathSlice.map(p => p[varX]),
+                y: pathSlice.map(p => p[varY]),
+                z: pathSlice.map(p => p.loss),
+                mode: 'markers+lines', marker: { size: 6, color: 'red' }, line: { color: 'red', width: 4 },
+                type: 'scatter3d', name: 'Path'
+            };
+
+            const layout = {
+                margin: { l: 0, r: 0, b: 0, t: 0 },
+                paper_bgcolor: 'transparent',
+                scene: {
+                    xaxis: { title: varX.toUpperCase(), range: [-10, 10], gridcolor: 'rgba(255,255,255,0.2)' },
+                    yaxis: { title: varY.toUpperCase(), range: [-10, 10], gridcolor: 'rgba(255,255,255,0.2)' },
+                    zaxis: { title: 'f(...)', range: [zRangeMin, zRangeMax], gridcolor: 'rgba(255,255,255,0.2)' },
+                    camera: { eye: { x: 1.5, y: 1.5, z: 1.2 } }
+                },
+                font: { color: '#ffffff' },
+                uirevision: 'true' // Prevents camera reset on Plotly.react
+            };
+
+            Plotly.react('gd-plot-container-3d', [surfaceTrace, pointTrace], layout, {responsive: true});
+        }
+        
+        function draw2DPlot(stepIndex) {
+            if (gdPathValues.length === 0) return;
+            
+            const pathSlice = gdPathValues.slice(0, stepIndex + 1);
+            
+            const lossTrace = {
+                x: Array.from({length: pathSlice.length}, (_, i) => i),
+                y: pathSlice.map(p => p.loss),
+                mode: 'lines+markers', marker: { size: 4, color: '#00e5ff' }, line: { color: '#00e5ff', width: 2 },
+                type: 'scatter', name: 'Loss'
+            };
+
+            const layout = {
+                title: 'Loss Curve (Convergence over Epochs)',
+                margin: { l: 60, r: 30, b: 50, t: 50 },
+                paper_bgcolor: 'transparent',
+                plot_bgcolor: 'transparent',
+                xaxis: { title: 'Epochs', gridcolor: 'rgba(255,255,255,0.1)' },
+                yaxis: { title: 'Function Output f(...)', gridcolor: 'rgba(255,255,255,0.1)' },
+                font: { color: '#ffffff' }
+            };
+
+            Plotly.react('gd-plot-container-2d', [lossTrace], layout, {responsive: true});
+        }
+
+        // Event Listeners
+        lrInput.addEventListener('change', initGDPlot);
+        epochsInput.addEventListener('change', initGDPlot);
+        axisXSelect.addEventListener('change', initGDPlot);
+        axisYSelect.addEventListener('change', initGDPlot);
+
+        btnApplyFunction.addEventListener('click', () => {
+            const funcStr = functionInput.value;
+            if (parseVariablesAndUI(funcStr)) {
+                initGDPlot(); 
+            }
+        });
+        
+        functionInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') btnApplyFunction.click();
+        });
+
+        btnGdStart.addEventListener('click', () => {
+            clearInterval(gdAnimationInterval);
+            calculateGDPath(); 
+            if (gdPathValues.length === 0) return;
+            
+            let gdMaxSteps = parseInt(epochsInput.value);
+            gdCurrentStep = 0;
+            
+            gdAnimationInterval = setInterval(() => {
+                if (gdCurrentStep >= gdPathValues.length - 1 || gdCurrentStep >= gdMaxSteps) {
+                    clearInterval(gdAnimationInterval);
+                    return;
+                }
+                gdCurrentStep++;
+                
+                // If 3D Plot is active, recalculate surface and redraw
+                if (variables.length >= 2) {
+                    const currentScope = gdPathValues[gdCurrentStep];
+                    generateSurface(currentScope); // Generates new morphing surface based on current non-axis variables
+                    draw3DPlot(gdCurrentStep); // Draw with uirevision to preserve camera
+                }
+                
+                // Update 2D plot
+                const pathSlice2D = gdPathValues.slice(0, gdCurrentStep + 1);
+                Plotly.restyle('gd-plot-container-2d', {
+                    'x': [Array.from({length: pathSlice2D.length}, (_, i) => i)],
+                    'y': [pathSlice2D.map(p => p.loss)]
+                }, [0]);
+                
+            }, 100);
+        });
+
+        btnGdReset.addEventListener('click', initGDPlot);
+        
+        // Initial setup
+        if (parseVariablesAndUI(functionInput.value)) {
+            initGDPlot();
+        }
+        
+        window.addEventListener('resize', () => {
+            if (variables.length >= 2) Plotly.Plots.resize('gd-plot-container-3d');
+            Plotly.Plots.resize('gd-plot-container-2d');
+        });
+    </script>
+</body>
+</html>
